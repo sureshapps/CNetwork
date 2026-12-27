@@ -1,0 +1,20 @@
+name: Fetch cartoon channels
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 9 * * *"  # after the YouTube quota reset (midnight Pacific)
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/fetch_cartoons.py
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add data
+          git diff --cached --quiet || (git commit -m "Update cartoon channels" && git push)
